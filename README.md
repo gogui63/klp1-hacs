@@ -76,7 +76,7 @@ La carte est chargée par l’intégration, sans ressource à déclarer. Dans un
 
 Les boutons de l’en-tête changent de vue. La case termine ou rouvre une tâche, et un clic sur son titre ouvre la modification. Une tâche dont un critère d’acceptation reste à valider ne peut pas être terminée depuis la carte.
 
-Le statut se change en faisant glisser une tâche d’une colonne à l’autre, ou dans la fenêtre de modification. Cette fonction demande une version de KLP1 qui accepte le statut depuis Home Assistant. Sinon, la carte la masque.
+Le statut se change en faisant glisser une tâche d’une colonne à l’autre, à la souris ou après un appui long sur un écran tactile, ou dans la fenêtre de modification. Cette fonction demande une version de KLP1 qui accepte le statut depuis Home Assistant. Sinon, la carte la masque.
 
 ### Options
 

@@ -102,7 +102,12 @@ header { display: flex; align-items: center; gap: 10px; padding: 10px; }
 .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 0 10px 4px; }
 .lane { min-width: 0; padding: 4px; border-radius: var(--ha-border-radius-lg, 12px); background: color-mix(in srgb, var(--disabled-color, #bdbdbd) 16%, transparent); }
 .lane.drop { outline: 2px dashed var(--klp1-color); outline-offset: -2px; }
-.lane .task[draggable="true"] { cursor: grab; }
+.lane.drop-blocked { outline: 2px dashed var(--error-color); outline-offset: -2px; }
+.movable .task { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.board.dragging { scroll-snap-type: none; }
+.board.dragging .task, .board.dragging button { cursor: grabbing; }
+.drag-source { opacity: .4; }
+.lane .task.drag-ghost { position: fixed; inset: auto; z-index: 10; margin: 0; padding: 0; border: 0; overflow: hidden; color: inherit; box-shadow: 0 8px 24px rgb(0 0 0 / .24); pointer-events: none; }
 .lane .section-title { padding: 6px 8px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; }
 .lane .task { margin-top: 4px; border-radius: var(--ha-border-radius-md, 8px); background: var(--ha-card-background, var(--card-background-color)); }
@@ -207,6 +212,119 @@ function makeButton(className, key, action) {
   button.dataset.key = key;
   button.addEventListener('click', action);
   return button;
+}
+
+// Déplace les cartes d’une colonne à l’autre : souris, ou appui long au doigt pour laisser le défilement libre.
+// Même fonction dans public/app.js, côté webapp.
+function dragCards(board, { selector, begin, isBlocked, finish }) {
+  const LONG_PRESS = 400;
+  const EDGE = 48;
+  let pressing = false;
+  let dragging = false;
+  // L’écouteur doit exister avant le contact pour pouvoir retenir le défilement.
+  board.addEventListener('touchmove', event => { if (dragging) event.preventDefault(); }, { passive: false });
+  board.addEventListener('contextmenu', event => { if (pressing) event.preventDefault(); });
+  board.addEventListener('pointerdown', down => {
+    const card = down.target.closest(selector);
+    if (!card || pressing || down.button || !down.isPrimary) return;
+    const isMouse = down.pointerType === 'mouse';
+    const origin = card.closest('.lane');
+    const listeners = new AbortController();
+    const listen = (type, handler) => window.addEventListener(type, handler, { signal: listeners.signal, capture: true });
+    let { clientX: x, clientY: y } = down;
+    let ghost;
+    let target = null;
+    let frame;
+    pressing = true;
+    const timer = isMouse ? null : setTimeout(start, LONG_PRESS);
+
+    function start() {
+      clearTimeout(timer);
+      if (!card.isConnected || !begin(card)) return stop();
+      dragging = true;
+      const rect = card.getBoundingClientRect();
+      ghost = card.cloneNode(true);
+      ghost.classList.add('drag-ghost');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.inert = true;
+      ghost.style.width = rect.width + 'px';
+      ghost.style.left = rect.left + 'px';
+      ghost.style.top = rect.top + 'px';
+      card.after(ghost);
+      // Au premier plan, la copie n’est ni rognée ni décalée par ses conteneurs.
+      if (ghost.showPopover) {
+        ghost.popover = 'manual';
+        ghost.showPopover();
+      }
+      card.classList.add('drag-source');
+      board.classList.add('dragging');
+      if (isMouse) card.setPointerCapture(down.pointerId);
+      else navigator.vibrate?.(15);
+      follow();
+    }
+    function follow() {
+      if (!board.isConnected) return stop();
+      const area = board.getBoundingClientRect();
+      const left = Math.max(area.left, 0) + EDGE - x;
+      const right = x - Math.min(area.right, innerWidth) + EDGE;
+      if (left > 0) board.scrollLeft -= Math.min(left, EDGE) / 4;
+      else if (right > 0) board.scrollLeft += Math.min(right, EDGE) / 4;
+      ghost.style.transform = 'translate(' + (x - down.clientX) + 'px, ' + (y - down.clientY) + 'px) rotate(1.5deg)';
+      const inside = y >= area.top && y <= area.bottom;
+      const lane = inside ? [...board.querySelectorAll('.lane')].find(item => {
+        const rect = item.getBoundingClientRect();
+        return x >= rect.left && x <= rect.right;
+      }) : null;
+      const next = lane && lane !== origin ? lane : null;
+      if (next !== target) {
+        target?.classList.remove('drop', 'drop-blocked');
+        target = next;
+        target?.classList.add(isBlocked(card, target.dataset.status) ? 'drop-blocked' : 'drop');
+      }
+      frame = requestAnimationFrame(follow);
+    }
+    function stop(status) {
+      const wasDragging = dragging;
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      listeners.abort();
+      pressing = dragging = false;
+      target?.classList.remove('drop', 'drop-blocked');
+      if (!wasDragging) return;
+      ghost.remove();
+      card.classList.remove('drag-source');
+      board.classList.remove('dragging');
+      // Le relâchement ne doit pas ouvrir la carte.
+      const swallow = event => { event.preventDefault(); event.stopPropagation(); };
+      window.addEventListener('click', swallow, true);
+      setTimeout(() => window.removeEventListener('click', swallow, true), 50);
+      finish(status);
+    }
+    listen('pointermove', event => {
+      if (event.pointerId !== down.pointerId) return;
+      ({ clientX: x, clientY: y } = event);
+      if (dragging) return;
+      const distance = Math.hypot(x - down.clientX, y - down.clientY);
+      if (isMouse && distance > 5) start();
+      else if (!isMouse && distance > 10) stop();
+    });
+    listen('pointerup', event => {
+      if (event.pointerId !== down.pointerId) return;
+      ({ clientX: x, clientY: y } = event);
+      if (dragging) {
+        cancelAnimationFrame(frame);
+        follow();
+      }
+      stop(target?.dataset.status);
+    });
+    listen('pointercancel', event => { if (event.pointerId === down.pointerId) stop(); });
+    listen('keydown', event => {
+      if (event.key !== 'Escape' || !dragging) return;
+      event.preventDefault();
+      event.stopPropagation();
+      stop();
+    });
+  });
 }
 
 class Klp1Card extends HTMLElement {
@@ -471,29 +589,30 @@ class Klp1Card extends HTMLElement {
       const lane = make('section', 'lane');
       lane.append(title, ...(isDone ? this.#doneTasks() : tasks.map(task => this.#task(task))));
       if (!isDone && !tasks.length) lane.append(make('p', 'message', 'Aucune tâche'));
-      if (this.#canMove) this.#acceptDrop(lane, value);
+      lane.dataset.status = value;
       board.append(lane);
     }
+    if (this.#canMove) this.#enableDrag(board);
     return board;
   }
 
-  #acceptDrop(lane, status) {
-    const accepts = () => this.#dragged && this.#dragged.status !== status;
-    lane.addEventListener('dragover', event => {
-      if (!accepts()) return;
-      event.preventDefault();
-      lane.classList.add('drop');
-    });
-    lane.addEventListener('dragleave', event => {
-      if (!lane.contains(event.relatedTarget)) lane.classList.remove('drop');
-    });
-    lane.addEventListener('drop', event => {
-      if (!accepts()) return;
-      event.preventDefault();
-      lane.classList.remove('drop');
-      const task = this.#dragged;
-      this.#dragged = null;
-      void this.#move(task, status);
+  #enableDrag(board) {
+    const find = row => [...this.#active, ...(this.#done || [])].find(task => task.id === row.dataset.task);
+    board.classList.add('movable');
+    dragCards(board, {
+      selector: '.task',
+      begin: row => {
+        if (this.#busy) return false;
+        this.#dragged = find(row) || null;
+        return Boolean(this.#dragged);
+      },
+      isBlocked: (row, status) => status === DONE && hasOpenCriteria(this.#dragged),
+      finish: status => {
+        const task = this.#dragged;
+        this.#dragged = null;
+        this.#render();
+        if (task && status && status !== task.status) void this.#move(task, status);
+      }
     });
   }
 
@@ -531,19 +650,7 @@ class Klp1Card extends HTMLElement {
       row.append(check);
     }
     row.append(body);
-    if (this.#canMove && this.#view === 'board') {
-      row.draggable = true;
-      row.addEventListener('dragstart', event => {
-        event.stopPropagation();
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', task.title);
-        this.#dragged = task;
-      });
-      row.addEventListener('dragend', () => {
-        this.#dragged = null;
-        this.#render();
-      });
-    }
+    row.dataset.task = task.id;
     return row;
   }
 
