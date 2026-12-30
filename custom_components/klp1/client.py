@@ -68,7 +68,8 @@ class Klp1Client:
             if not page["items"]:
                 break
             items.extend(page["items"])
-        return {"items": list({item["id"]: item for item in items}.values()), "today": first["today"]}
+        return {"items": list({item["id"]: item for item in items}.values()), "today": first["today"],
+                "can_set_status": bool(first.get("canSetStatus"))}
 
     async def deadlines(self, start, end):
         """Fetch deadlines in a half-open date interval."""
@@ -82,5 +83,7 @@ class Klp1Client:
             return await self._request("POST", "/tasks", payload=fields, key=values["key"])
         path = "/tasks/" + quote(values["task_id"], safe="")
         if action == "update":
+            if "status" in values:
+                fields["status"] = values["status"]
             return await self._request("PATCH", path, payload={**fields, "version": values["version"]})
         return await self._request("POST", path + "/" + action, payload={"version": values["version"]})

@@ -1,77 +1,154 @@
 # KLP1 pour Home Assistant
 
-Retrouve tes tâches dans ton tableau de bord Home Assistant et utilise leurs échéances dans tes automatisations. La **carte** sert à consulter et gérer les tâches. Le **calendrier** fournit les dates aux automatisations Home Assistant, par exemple pour faire apparaître un rappel la veille d’une échéance.
+[![HACS][hacs-badge]][hacs-url]
+[![Version][release-badge]][release-url]
+[![Home Assistant][ha-badge]][ha-url]
 
-[![Ouvrir KLP1 dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=gogui63&repository=klp1-hacs&category=integration)
+Intégration Home Assistant pour l’organisateur de tâches KLP1. Elle ajoute une carte pour gérer les tâches depuis un tableau de bord, un calendrier des échéances et une action pour créer des tâches depuis une automatisation.
 
-[Installation](#installation) · [Carte du tableau de bord](#ajouter-la-carte) · [Calendrier et automatisations](#calendrier-et-automatisations) · [Dépannage](#dépannage)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/tableau-sombre.png">
+  <img src="https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/tableau.png" alt="Carte KLP1 en vue tableau, avec les colonnes À faire, En cours, En attente et Terminé">
+</picture>
 
-![Carte KLP1 en thème clair, avec une tâche en retard, des tâches du jour, une échéance à venir et une tâche sans échéance](https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/carte.png)
+## Fonctionnalités
 
-*Carte de la version actuelle avec des tâches de démonstration.*
+- **Carte** : tâches en liste par échéance ou en tableau par statut, configurable dans l’éditeur visuel
+- **Calendrier** : une entité `calendar` avec les échéances, utilisable dans les automatisations
+- **Action `klp1.create_task`** : création d’une tâche sur le premier créneau libre de la journée
+- **Partage limité** : toutes les tâches, ou seulement celles d’un libellé
+- **Droits** : modification réservée aux administrateurs, lecture seule pour les autres utilisateurs
+
+## Prérequis
+
+- Home Assistant 2026.12 ou ultérieur
+- Une instance KLP1 accessible en HTTPS depuis Home Assistant
 
 ## Installation
 
-Il te faut **Home Assistant 2026.12 ou ultérieur**, HACS configuré et une instance de KLP1 déjà installée, avec **Réglages → Home Assistant** disponible. L’adresse de l’application doit être joignable en HTTPS depuis le serveur Home Assistant. [Installer HACS](https://www.hacs.dev/docs/use/download/download/)
+### HACS
 
-### 1. Télécharger l’intégration dans HACS
+[![Ouvrir KLP1 dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=gogui63&repository=klp1-hacs&category=integration)
 
-Utilise le bouton en haut de ce guide ou ouvre **HACS → ⋮ → Dépôts personnalisés**. Ajoute l’URL ci-dessous avec la catégorie **Intégration**.
+1. Dans HACS, ouvrir **⋮ → Dépôts personnalisés**.
+2. Ajouter `https://github.com/gogui63/klp1-hacs` avec le type **Intégration**.
+3. Télécharger **KLP1**.
+4. Redémarrer Home Assistant.
 
-```text
-https://github.com/gogui63/klp1-hacs
-```
+### Manuelle
 
-Ouvre **KLP1** dans HACS, clique sur **Télécharger**, puis redémarre Home Assistant. [Versions publiées](https://github.com/gogui63/klp1-hacs/releases)
+1. Télécharger la [dernière version][release-url].
+2. Copier `custom_components/klp1` dans le dossier `custom_components` de la configuration Home Assistant.
+3. Redémarrer Home Assistant.
 
-### 2. Choisir les tâches à partager
+## Configuration
 
-Dans **KLP1 → Réglages → Home Assistant**, coche **Activer le partage**, choisis l’un des modes ci-dessous et clique sur **Enregistrer**.
+### Dans KLP1
 
-| Mode | Ce que Home Assistant reçoit |
+1. Ouvrir **Réglages → Home Assistant**.
+2. Cocher **Activer le partage**, choisir le mode, puis enregistrer.
+3. Cliquer sur **Créer un jeton** et le copier. Il n’est affiché qu’une fois.
+
+| Mode | Tâches partagées |
 | --- | --- |
-| **Tout** | Toutes les tâches et sous-tâches. |
-| **Par libellé** | Les tâches et sous-tâches qui portent elles-mêmes le libellé choisi, par exemple `Maison`. Une tâche créée depuis la carte reçoit ce libellé automatiquement. |
+| Tout | Toutes les tâches et sous-tâches |
+| Par libellé | Les tâches et sous-tâches qui portent le libellé choisi. Il est ajouté aux tâches créées depuis Home Assistant |
 
-Rouvre ces réglages, clique sur **Créer un jeton** et copie le jeton affiché. Il est visible une seule fois. Le jeton est dédié à Home Assistant et se renseigne dans l’intégration.
+### Dans Home Assistant
 
-### 3. Connecter Home Assistant à KLP1
+[![Ajouter l’intégration KLP1](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=klp1)
 
-1. Ouvre **Paramètres → Appareils et services → Ajouter une intégration** et sélectionne **KLP1**.
-2. Renseigne l’adresse de **KLP1**, par exemple `https://klp1.example.com`. Utilise l’adresse seule, sans chemin tel que `/api/v1`.
-3. Colle le jeton dédié, puis valide. L’intégration crée l’entité calendrier **Échéances KLP1**. Ouvre sa fiche dans **Paramètres → Appareils et services → Entités** pour relever son identifiant.
+1. Ouvrir **Paramètres → Appareils et services → Ajouter une intégration** et choisir **KLP1**.
+2. Saisir l’adresse de KLP1 sans chemin, par exemple `https://klp1.example.com`, puis le jeton.
 
-## Ajouter la carte
+L’intégration crée l’entité `calendar.echeances_klp1`. Les exemples ci-dessous utilisent cet identifiant.
 
-Dans ton tableau de bord, passe en mode édition, clique sur **Ajouter une carte** et choisis **KLP1**. Tu peux aussi ajouter une carte **Manuel** et utiliser le YAML ci-dessous. Remplace la valeur de `entity` si l’identifiant relevé à l’étape précédente est différent.
+## Carte
+
+La carte est chargée par l’intégration, sans ressource à déclarer. Dans un tableau de bord, choisir **Ajouter une carte → KLP1**.
+
+| Liste | Modification |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/liste-sombre.png"><img src="https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/liste.png" alt="Vue liste, avec les tâches groupées par échéance" width="400"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/edition-sombre.png"><img src="https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/edition.png" alt="Fenêtre de modification d’une tâche" width="400"></picture> |
+
+- **Liste** : tâches groupées en En retard, Aujourd’hui, À venir et Sans échéance, avec l’heure du créneau si elle est définie.
+- **Tableau** : une colonne par statut. Sur une carte étroite, les colonnes défilent horizontalement.
+
+Les boutons de l’en-tête changent de vue. La case termine ou rouvre une tâche, et un clic sur son titre ouvre la modification. Une tâche dont un critère d’acceptation reste à valider ne peut pas être terminée depuis la carte.
+
+Le statut se change en faisant glisser une tâche d’une colonne à l’autre, ou dans la fenêtre de modification. Cette fonction demande une version de KLP1 qui accepte le statut depuis Home Assistant. Sinon, la carte la masque.
+
+### Options
+
+Toutes les options sont disponibles dans l’éditeur visuel.
+
+| Option | Type | Défaut | Description |
+| --- | --- | --- | --- |
+| `entity` | chaîne | **Requis** | Calendrier créé par l’intégration |
+| `title` | chaîne | `Tâches` | Titre de la carte |
+| `icon` | chaîne | `mdi:checkbox-marked-circle-outline` | Icône de l’en-tête |
+| `color` | chaîne | `primary` | Couleur du thème (`blue`, `teal`…) ou couleur CSS |
+| `view` | chaîne | `list` | Vue à l’ouverture : `list` ou `board` |
+| `sections` | liste | Toutes | Groupes de la vue liste : `overdue`, `today`, `upcoming`, `undated` |
+| `hide_completed` | booléen | `false` | Masque les tâches terminées |
+| `hide_create` | booléen | `false` | Masque le bouton d’ajout |
+| `hide_view_switch` | booléen | `false` | Masque le choix de la vue |
+| `hide_domain` | booléen | `false` | Masque le domaine des tâches |
+| `hide_priority` | booléen | `false` | Masque la priorité haute |
+
+### Exemples
+
+Tableau sur toute la largeur d’une section :
 
 ```yaml
 type: custom:klp1-card
 entity: calendar.echeances_klp1
+view: board
+grid_options:
+  columns: full
 ```
 
-Dans **À faire**, les tâches sont rangées par échéance. Si une tâche a un créneau, son heure s’affiche à côté du jour. Un administrateur Home Assistant peut cliquer sur **Ajouter**, modifier un titre, une priorité ou une date, cocher une tâche pour la terminer et la rouvrir depuis **Terminées**. Les autres utilisateurs autorisés à lire l’entité calendrier voient les tâches en lecture seule. La carte affiche les critères d’acceptation. Valide les critères ouverts dans KLP1 avant de terminer la tâche.
+Tâches urgentes, sans autre commande :
 
-![Fenêtre de modification de la carte sur mobile en thème sombre, avec la date, la priorité et les critères d’acceptation](https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/edition-mobile.png)
+```yaml
+type: custom:klp1-card
+entity: calendar.echeances_klp1
+title: À traiter
+icon: mdi:alert-circle-outline
+color: red
+sections:
+  - overdue
+  - today
+hide_completed: true
+hide_create: true
+hide_view_switch: true
+```
 
-*Modification d’une tâche de démonstration sur mobile.*
+## Calendrier
 
-## Calendrier et automatisations
+Chaque tâche partagée, non terminée et datée apparaît comme un événement sur la journée entière. Le calendrier est en lecture seule.
 
-Chaque tâche **active, partagée et datée** apparaît dans le calendrier Home Assistant comme un événement sur la journée entière. Ouvre **Calendrier** dans la barre latérale et sélectionne **Échéances KLP1** pour vérifier les événements. Ce calendrier fonctionne indépendamment de Google Agenda.
-
-| Exemple prêt à adapter | Résultat dans Home Assistant |
+| Exemple d’automatisation | Description |
 | --- | --- |
-| [Récapitulatif à 08:00](https://github.com/gogui63/klp1-hacs/blob/main/examples/recapitulatif.yaml) | Une notification avec les titres des tâches qui arrivent à échéance aujourd’hui, si la liste est non vide. |
-| [Alerte la veille à 18:00](https://github.com/gogui63/klp1-hacs/blob/main/examples/alerte-par-tache.yaml) | Une notification par échéance. Le décalage de six heures s’applique au début de la journée d’échéance. |
+| [`recapitulatif.yaml`](https://github.com/gogui63/klp1-hacs/blob/main/examples/recapitulatif.yaml) | Notification à 8 h avec les échéances du jour |
+| [`alerte-par-tache.yaml`](https://github.com/gogui63/klp1-hacs/blob/main/examples/alerte-par-tache.yaml) | Notification la veille à 18 h pour chaque échéance |
 
-Pour utiliser un exemple, ouvre **Paramètres → Automatisations et scènes**, crée une automatisation vide, puis sélectionne **⋮ → Modifier en YAML**. Colle le contenu du fichier et remplace chaque occurrence de `calendar.echeances_klp1` si ton entité porte un autre nom. Les horaires suivent le fuseau de Home Assistant.
+Pour les utiliser, créer une automatisation, ouvrir **⋮ → Modifier en YAML** et coller le contenu du fichier.
 
-**Premier test.** Crée une tâche pour aujourd’hui dans KLP1 et ajoute le libellé partagé si nécessaire. Vérifie sa présence dans la carte et le calendrier. Dans l’automatisation du récapitulatif, lance **Exécuter les actions** pour vérifier que la notification reprend son titre. Pour tester une alerte planifiée, crée l’échéance au moins quinze minutes avant l’heure prévue de la notification. [Déclencheurs calendrier de Home Assistant](https://www.home-assistant.io/integrations/calendar/#automation)
+## Actions
 
-### Créer une tâche depuis une automatisation
+### `klp1.create_task`
 
-L’action **KLP1 : Créer une tâche** (`klp1.create_task`) ajoute une tâche sur le premier créneau libre à partir de l’heure souhaitée, par pas de 15 minutes et sans changer de jour. Elle évite les rendez-vous des agendas choisis et les créneaux déjà pris par les tâches KLP1 partagées. Les événements d’une journée ou plus sont ignorés. Si le reste de la journée est complet, l’heure souhaitée est conservée. L’échéance est fixée au même jour. L’action demande une version de KLP1 qui accepte les créneaux depuis Home Assistant.
+Crée une tâche sur le premier créneau libre à partir de l’heure souhaitée, par pas de 15 minutes et dans la même journée. Si la journée est complète, l’heure souhaitée est conservée. L’échéance est fixée au même jour.
+
+| Paramètre | Requis | Défaut | Description |
+| --- | --- | --- | --- |
+| `title` | Oui | | Titre de la tâche |
+| `start` | Oui | | Date et heure souhaitées |
+| `duration` | Non | `15` | Durée en minutes, de 5 à 1440 |
+| `priority` | Non | | `Haute`, `Normale` ou `Basse` |
+| `busy_calendars` | Non | | Agendas dont les rendez-vous sont évités, sauf ceux d’une journée ou plus |
+| `config_entry_id` | Non | | Compte KLP1, si plusieurs sont configurés |
 
 ```yaml
 action: klp1.create_task
@@ -85,19 +162,20 @@ data:
 
 ## Dépannage
 
-| Symptôme | Vérification |
+| Problème | Solution |
 | --- | --- |
-| Le dépôt est introuvable dans HACS. | Ajoute-le aux dépôts personnalisés avec la catégorie **Intégration** et vérifie la version de Home Assistant. |
-| Home Assistant ne peut pas joindre KLP1. | Vérifie que le serveur Home Assistant peut accéder à l’adresse HTTPS de KLP1 et que le certificat est valide. |
-| La carte n’apparaît pas dans le sélecteur. | Termine d’abord la configuration de l’intégration, puis recharge le tableau de bord. Le JavaScript de la carte est chargé automatiquement. |
-| Une tâche manque. | Vérifie son libellé et l’onglet **À faire** ou **Terminées**. Pour le calendrier, vérifie aussi qu’elle est active et possède une échéance. |
-| Le jeton est refusé. | Dans KLP1, clique sur **Renouveler le jeton**, puis utilise la demande de réauthentification de l’intégration dans Home Assistant. L’ancien jeton est révoqué à la rotation. |
+| KLP1 est injoignable | Vérifier que l’adresse HTTPS répond depuis le serveur Home Assistant et que son certificat est valide |
+| La carte est absente ou affiche l’ancienne version | Vérifier que l’intégration est configurée, puis recharger la page en vidant le cache du navigateur |
+| Une tâche n’apparaît pas | Vérifier son libellé si le partage est limité. Pour le calendrier, vérifier qu’elle a une échéance et n’est pas terminée |
+| Le jeton est refusé | Renouveler le jeton dans KLP1, puis suivre la demande de réauthentification dans Home Assistant |
 
-Pour signaler un problème, indique les versions de Home Assistant et de l’intégration, le mode de partage et l’étape qui bloque. Masque les jetons et les titres de tâches personnelles dans les captures ou journaux. [Ouvrir un ticket](https://github.com/gogui63/klp1-hacs/issues/new)
+## Support
 
-<details>
-<summary>Installation manuelle sans HACS</summary>
+Les anomalies et les demandes d’évolution se signalent dans les [tickets GitHub](https://github.com/gogui63/klp1-hacs/issues). Préciser les versions de Home Assistant et de l’intégration, et retirer les jetons et données personnelles des journaux et captures.
 
-Télécharge l’archive source d’une [version publiée](https://github.com/gogui63/klp1-hacs/releases), puis copie le dossier `custom_components/klp1` dans le dossier `custom_components` de ta configuration Home Assistant. Redémarre Home Assistant, puis reprends le guide à l’étape 2.
-
-</details>
+[hacs-badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg
+[hacs-url]: https://hacs.xyz
+[release-badge]: https://img.shields.io/github/v/release/gogui63/klp1-hacs
+[release-url]: https://github.com/gogui63/klp1-hacs/releases/latest
+[ha-badge]: https://img.shields.io/badge/Home%20Assistant-2026.12%2B-18BCF2.svg
+[ha-url]: https://www.home-assistant.io

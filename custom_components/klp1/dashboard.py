@@ -59,6 +59,7 @@ async def list_tasks(hass, connection, msg):
     vol.Optional("version"): vol.All(int, vol.Range(min=1)),
     vol.Optional("title"): vol.All(str, vol.Length(min=1, max=160)),
     vol.Optional("priority"): vol.In(("Haute", "Normale", "Basse")),
+    vol.Optional("status"): vol.In(("À faire", "En cours", "En attente", "Terminé")),
     vol.Optional("due"): vol.Any(None, vol.Match(r"^\d{4}-\d{2}-\d{2}$")),
     vol.Optional("key"): vol.All(str, vol.Length(min=1, max=128)),
 })
