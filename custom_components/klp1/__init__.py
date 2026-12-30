@@ -1,4 +1,4 @@
-"""Organisateur de vie for Home Assistant."""
+"""KLP1 for Home Assistant."""
 
 from pathlib import Path
 
@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_TOKEN, CONF_URL, Platform
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .client import OrganisateurClient
+from .client import Klp1Client
 from .const import CARD_PATH, CARD_URL, DOMAIN
 from .coordinator import DeadlineCoordinator
 from .dashboard import list_tasks, mutate_task
@@ -17,7 +17,7 @@ from .dashboard import list_tasks, mutate_task
 
 async def async_setup(hass, config):
     """Register the card resource and authenticated commands once."""
-    asset = Path(__file__).parent / "www" / "organisateur-card.js"
+    asset = Path(__file__).parent / "www" / "klp1-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_PATH, str(asset), False)])
     websocket_api.async_register_command(hass, list_tasks)
     websocket_api.async_register_command(hass, mutate_task)
@@ -26,7 +26,7 @@ async def async_setup(hass, config):
 
 async def async_setup_entry(hass, entry):
     """Set up a calendar and load the bundled dashboard card."""
-    client = OrganisateurClient(async_get_clientsession(hass), entry.data[CONF_URL], entry.data[CONF_TOKEN])
+    client = Klp1Client(async_get_clientsession(hass), entry.data[CONF_URL], entry.data[CONF_TOKEN])
     coordinator = DeadlineCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator

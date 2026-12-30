@@ -19,7 +19,7 @@ class DeadlineCoordinator(DataUpdateCoordinator):
 
     def __init__(self, hass, entry, client):
         super().__init__(
-            hass, LOGGER, name="Échéances de l’organisateur",
+            hass, LOGGER, name="Échéances KLP1",
             config_entry=entry, update_interval=timedelta(minutes=1), always_update=False,
         )
         self.client = client

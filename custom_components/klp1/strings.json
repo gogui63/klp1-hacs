@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connecter Organisateur de vie",
-        "data": {"url": "Adresse HTTPS de l’organisateur", "token": "Jeton Home Assistant"}
+        "title": "Connecter KLP1",
+        "data": {"url": "Adresse HTTPS de KLP1", "token": "Jeton Home Assistant"}
       },
       "reauth_confirm": {
         "title": "Remplacer le jeton",
@@ -11,10 +11,10 @@
       }
     },
     "error": {
-      "cannot_connect": "Impossible de joindre l’organisateur.",
+      "cannot_connect": "Impossible de joindre KLP1.",
       "invalid_auth": "Jeton invalide ou révoqué.",
       "invalid_url": "Indique une adresse HTTPS sans chemin.",
-      "sharing_disabled": "Active le partage Home Assistant dans l’organisateur."
+      "sharing_disabled": "Active le partage Home Assistant dans KLP1."
     },
     "abort": {
       "already_configured": "Ce serveur est déjà configuré.",

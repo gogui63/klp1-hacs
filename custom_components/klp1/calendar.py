@@ -23,7 +23,7 @@ def event(record):
 class DeadlineCalendar(CoordinatorEntity, CalendarEntity):
     """Expose active shared deadlines for calendar automation."""
 
-    _attr_name = "Échéances de l’organisateur"
+    _attr_name = "Échéances KLP1"
 
     def __init__(self, entry):
         super().__init__(entry.runtime_data)

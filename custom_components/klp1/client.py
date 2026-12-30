@@ -8,7 +8,7 @@ from .contract import normalise_origin
 
 MESSAGES = {
     401: "Le jeton Home Assistant a expiré ou a été révoqué.",
-    403: "Le partage Home Assistant est suspendu dans l’organisateur.",
+    403: "Le partage Home Assistant est suspendu dans KLP1.",
     404: "Cette tâche n’est plus disponible dans le partage.",
     409: "La tâche a changé. Recharge-la avant de réessayer.",
 }
@@ -22,7 +22,7 @@ class ApiError(Exception):
         self.status = status
 
 
-class OrganisateurClient:
+class Klp1Client:
     """Read or mutate the tasks granted to Home Assistant."""
 
     def __init__(self, session, origin: str, token: str):
@@ -38,10 +38,10 @@ class OrganisateurClient:
                 timeout=ClientTimeout(total=12), allow_redirects=False,
             ) as response:
                 if response.status >= 300:
-                    message = MESSAGES.get(response.status, "L’organisateur est indisponible.")
+                    message = MESSAGES.get(response.status, "KLP1 est indisponible.")
                     if response.status == 422:
                         # Keep backend criteria and validation errors without relaying proxy bodies.
-                        message = "L’organisateur a refusé la modification."
+                        message = "KLP1 a refusé la modification."
                         try:
                             detail = (await response.json()).get("message")
                         except (ClientError, ValueError, AttributeError):
@@ -51,7 +51,7 @@ class OrganisateurClient:
                     raise ApiError(response.status, message)
                 return await response.json()
         except (ClientError, TimeoutError, ValueError) as error:
-            raise ApiError(503, "Impossible de joindre l’organisateur.") from error
+            raise ApiError(503, "Impossible de joindre KLP1.") from error
 
     async def probe(self):
         """Check reachability and token scope."""

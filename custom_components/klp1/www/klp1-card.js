@@ -96,7 +96,7 @@ button:disabled { opacity: .65; cursor: default; }
     <header class="card-header">
       <div class="heading">
         <span class="heading-mark" data-icon="tasks"></span>
-        <div><h2 id="card-title">Mes tâches</h2><p>Organisateur de vie</p></div>
+        <div><h2 id="card-title">Mes tâches</h2><p>KLP1</p></div>
       </div>
       <button class="primary" id="add" hidden><span data-icon="plus"></span>Ajouter</button>
     </header>
@@ -128,7 +128,7 @@ button:disabled { opacity: .65; cursor: default; }
 </dialog>
 `;
 
-const command = 'organisateur_de_vie/';
+const command = 'klp1/';
 const dateLabel = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 function make(tag, className = '', text = '') {
@@ -138,7 +138,7 @@ function make(tag, className = '', text = '') {
   return node;
 }
 
-class OrganisateurDeVieCard extends HTMLElement {
+class Klp1Card extends HTMLElement {
   #hass;
   #entity;
   #view = 'active';
@@ -176,7 +176,7 @@ class OrganisateurDeVieCard extends HTMLElement {
   get dialog() { return this.get('dialog'); }
 
   setConfig(config) {
-    if (!/^calendar\.[a-z0-9_]+$/.test(config.entity || '')) throw new Error('Choisis le calendrier de l’organisateur (entity).');
+    if (!/^calendar\.[a-z0-9_]+$/.test(config.entity || '')) throw new Error('Choisis le calendrier de KLP1 (entity).');
     if (this.#entity === config.entity) return;
     this.#entity = config.entity;
     this.#revision++;
@@ -186,7 +186,7 @@ class OrganisateurDeVieCard extends HTMLElement {
   }
 
   static getStubConfig(hass) {
-    return { entity: Object.keys(hass?.states || {}).find(id => /^calendar\.echeances_de_l_organisateur/.test(id)) || 'calendar.echeances_de_l_organisateur' };
+    return { entity: Object.keys(hass?.states || {}).find(id => /^calendar\.echeances_klp1/.test(id)) || 'calendar.echeances_klp1' };
   }
 
   set hass(value) {
@@ -329,7 +329,7 @@ class OrganisateurDeVieCard extends HTMLElement {
     if (this.#busy || !this.#canWrite) return;
     if (task.status !== 'Terminé' && task.criteria?.some(item => !item.done)) {
       if (!this.dialog.open) this.edit(task);
-      this.error('Valide les critères d’acceptation dans l’organisateur avant de terminer cette tâche.');
+      this.error('Valide les critères d’acceptation dans KLP1 avant de terminer cette tâche.');
       return;
     }
     const reopening = task.status === 'Terminé';
@@ -379,11 +379,11 @@ class OrganisateurDeVieCard extends HTMLElement {
   }
 }
 
-if (!customElements.get('organisateur-de-vie-card')) {
-  customElements.define('organisateur-de-vie-card', OrganisateurDeVieCard);
+if (!customElements.get('klp1-card')) {
+  customElements.define('klp1-card', Klp1Card);
   (window.customCards ||= []).push({
-    type: 'organisateur-de-vie-card',
-    name: 'Organisateur de vie',
+    type: 'klp1-card',
+    name: 'KLP1',
     description: 'Consulter et gérer les tâches partagées',
     preview: false
   });

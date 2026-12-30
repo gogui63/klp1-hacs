@@ -1,17 +1,17 @@
-alias: Organisateur de vie — échéances du jour
+alias: KLP1 — échéances du jour
 triggers:
   - trigger: time
     at: "08:00:00"
 actions:
   - action: calendar.get_events
     target:
-      entity_id: calendar.echeances_de_l_organisateur
+      entity_id: calendar.echeances_klp1
     data:
       start_date_time: "{{ today_at('00:00').isoformat() }}"
       end_date_time: "{{ (today_at('00:00') + timedelta(days=1)).isoformat() }}"
     response_variable: calendrier
   - variables:
-      echeances: "{{ calendrier['calendar.echeances_de_l_organisateur']['events'] }}"
+      echeances: "{{ calendrier['calendar.echeances_klp1']['events'] }}"
   - condition: template
     value_template: "{{ echeances | length > 0 }}"
   - action: persistent_notification.create

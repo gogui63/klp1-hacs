@@ -1,8 +1,8 @@
-alias: Organisateur de vie — alerte par échéance
+alias: KLP1 — alerte par échéance
 triggers:
   - trigger: calendar
     event: start
-    entity_id: calendar.echeances_de_l_organisateur
+    entity_id: calendar.echeances_klp1
     offset: "-06:00:00"
 actions:
   - action: persistent_notification.create

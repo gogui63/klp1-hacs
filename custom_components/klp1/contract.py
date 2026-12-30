@@ -1,4 +1,4 @@
-"""Shared rules for the Organisateur de vie integration."""
+"""Shared rules for the KLP1 integration."""
 
 from datetime import date, time, timedelta
 from urllib.parse import urlsplit

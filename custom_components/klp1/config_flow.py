@@ -7,21 +7,21 @@ from homeassistant.const import CONF_TOKEN, CONF_URL
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
-from .client import ApiError, OrganisateurClient
+from .client import ApiError, Klp1Client
 from .const import DOMAIN
 from .contract import normalise_origin
 
 TOKEN = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
-class OrganisateurConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class Klp1ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Configure one account per server URL."""
 
     VERSION = 1
 
     async def _validate(self, data):
         data = {CONF_URL: normalise_origin(data[CONF_URL]), CONF_TOKEN: data[CONF_TOKEN].strip()}
-        await OrganisateurClient(async_get_clientsession(self.hass), data[CONF_URL], data[CONF_TOKEN]).probe()
+        await Klp1Client(async_get_clientsession(self.hass), data[CONF_URL], data[CONF_TOKEN]).probe()
         return data
 
     async def _run(self, step, user_input, schema, entry=None):
@@ -39,7 +39,7 @@ class OrganisateurConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._abort_if_unique_id_mismatch()
                     return self.async_update_reload_and_abort(entry, data=data)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title="Organisateur de vie", data=data)
+                return self.async_create_entry(title="KLP1", data=data)
         return self.async_show_form(step_id=step, data_schema=schema, errors=errors)
 
     async def async_step_user(self, user_input=None):
