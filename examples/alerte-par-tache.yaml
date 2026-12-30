@@ -1,0 +1,12 @@
+alias: Organisateur de vie — alerte par échéance
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.echeances_de_l_organisateur
+    offset: "-06:00:00"
+actions:
+  - action: persistent_notification.create
+    data:
+      title: Échéance à venir
+      message: "{{ trigger.calendar_event.summary }}"
+mode: queued

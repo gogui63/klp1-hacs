@@ -1,0 +1,19 @@
+{
+  "domain": "organisateur_de_vie",
+  "name": "Organisateur de vie",
+  "version": "0.1.0",
+  "documentation": "https://github.com/gogui63/organisateur-de-vie-hacs#readme",
+  "issue_tracker": "https://github.com/gogui63/organisateur-de-vie-hacs/issues",
+  "codeowners": [
+    "@gogui63"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "calendar",
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
+  "integration_type": "service",
+  "iot_class": "local_polling"
+}

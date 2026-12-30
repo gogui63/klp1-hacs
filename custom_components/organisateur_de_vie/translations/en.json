@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Organisateur de vie",
+        "data": {"url": "Organisateur HTTPS address", "token": "Home Assistant token"}
+      },
+      "reauth_confirm": {
+        "title": "Replace the token",
+        "data": {"token": "New Home Assistant token"}
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Organisateur de vie.",
+      "invalid_auth": "The token is invalid or has been revoked.",
+      "invalid_url": "Enter an HTTPS address without a path.",
+      "sharing_disabled": "Enable Home Assistant sharing in Organisateur de vie."
+    },
+    "abort": {
+      "already_configured": "This server is already configured.",
+      "reauth_successful": "The token was updated.",
+      "unique_id_mismatch": "This is a different server from the one configured for this integration."
+    }
+  }
+}
