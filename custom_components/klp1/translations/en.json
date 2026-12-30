@@ -21,5 +21,37 @@
       "reauth_successful": "The token was updated.",
       "unique_id_mismatch": "This is a different server from the one configured for this integration."
     }
+  },
+  "services": {
+    "create_task": {
+      "name": "Create a task",
+      "description": "Creates a KLP1 task on the first free slot of the day, in 15-minute steps.",
+      "fields": {
+        "title": {
+          "name": "Title",
+          "description": "Task title."
+        },
+        "start": {
+          "name": "Preferred start",
+          "description": "First slot to try. The due date is set to the same day."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Slot length in minutes."
+        },
+        "busy_calendars": {
+          "name": "Calendars to avoid",
+          "description": "Calendars whose timed events move the task. Events of a day or longer are ignored."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "Task priority."
+        },
+        "config_entry_id": {
+          "name": "KLP1 account",
+          "description": "Only needed when several accounts are connected."
+        }
+      }
+    }
   }
 }

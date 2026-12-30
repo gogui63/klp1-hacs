@@ -69,6 +69,20 @@ Pour utiliser un exemple, ouvre **Paramètres → Automatisations et scènes**, 
 
 **Premier test.** Crée une tâche pour aujourd’hui dans KLP1 et ajoute le libellé partagé si nécessaire. Vérifie sa présence dans la carte et le calendrier. Dans l’automatisation du récapitulatif, lance **Exécuter les actions** pour vérifier que la notification reprend son titre. Pour tester une alerte planifiée, crée l’échéance au moins quinze minutes avant l’heure prévue de la notification. [Déclencheurs calendrier de Home Assistant](https://www.home-assistant.io/integrations/calendar/#automation)
 
+### Créer une tâche depuis une automatisation
+
+L’action **KLP1 : Créer une tâche** (`klp1.create_task`) ajoute une tâche sur le premier créneau libre à partir de l’heure souhaitée, par pas de 15 minutes et sans changer de jour. Elle évite les rendez-vous des agendas choisis et les créneaux déjà pris par les tâches KLP1 partagées. Les événements d’une journée ou plus sont ignorés. Si le reste de la journée est complet, l’heure souhaitée est conservée. L’échéance est fixée au même jour. L’action demande une version de KLP1 qui accepte les créneaux depuis Home Assistant.
+
+```yaml
+action: klp1.create_task
+data:
+  title: Plier le linge
+  start: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d 12:00:00') }}"
+  duration: 15
+  busy_calendars:
+    - calendar.maison
+```
+
 ## Dépannage
 
 | Symptôme | Vérification |

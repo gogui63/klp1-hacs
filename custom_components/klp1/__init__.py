@@ -13,6 +13,7 @@ from .client import Klp1Client
 from .const import CARD_PATH, CARD_URL, DOMAIN
 from .coordinator import DeadlineCoordinator
 from .dashboard import list_tasks, mutate_task
+from .services import async_register
 
 
 async def async_setup(hass, config):
@@ -21,6 +22,7 @@ async def async_setup(hass, config):
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_PATH, str(asset), False)])
     websocket_api.async_register_command(hass, list_tasks)
     websocket_api.async_register_command(hass, mutate_task)
+    async_register(hass)
     return True
 
 

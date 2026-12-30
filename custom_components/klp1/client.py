@@ -77,7 +77,7 @@ class Klp1Client:
 
     async def mutate(self, action, values):
         """Forward a checked dashboard operation."""
-        fields = {name: values[name] for name in ("title", "priority", "due") if name in values}
+        fields = {name: values[name] for name in ("title", "priority", "due", "plannedStart", "duration") if name in values}
         if action == "create":
             return await self._request("POST", "/tasks", payload=fields, key=values["key"])
         path = "/tasks/" + quote(values["task_id"], safe="")

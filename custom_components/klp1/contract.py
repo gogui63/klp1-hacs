@@ -1,6 +1,6 @@
 """Shared rules for the KLP1 integration."""
 
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 from urllib.parse import urlsplit
 
 
@@ -48,3 +48,36 @@ def visible_deadlines(items, start, end):
 def entity_access(*, can_read: bool, is_admin: bool, write: bool) -> bool:
     """Restrict mutations to administrators who can read the entity."""
     return can_read and (not write or is_admin)
+
+
+SLOT_STEP = timedelta(minutes=15)
+FULL_DAY = timedelta(days=1)
+
+
+def busy_periods(events, tasks):
+    """Keep the timed appointments and planned tasks that occupy part of a day.
+
+    All-day events and stays longer than a day (holidays) do not block a slot.
+    """
+    periods = []
+    for item in events:
+        if "T" not in item["start"] and " " not in item["start"]:
+            continue
+        start, end = datetime.fromisoformat(item["start"]), datetime.fromisoformat(item["end"])
+        if end - start < FULL_DAY:
+            periods.append((start, end))
+    for task in tasks:
+        if task.get("plannedStart"):
+            start = datetime.fromisoformat(task["plannedStart"])
+            periods.append((start, start + timedelta(minutes=task["duration"])))
+    return periods
+
+
+def first_free_slot(start, duration, busy):
+    """Return the first free quarter-hour step of the day, or start when the day is full."""
+    slot = start
+    while (slot + duration).date() == start.date():
+        if all(slot + duration <= begin or end <= slot for begin, end in busy):
+            return slot
+        slot += SLOT_STEP
+    return start

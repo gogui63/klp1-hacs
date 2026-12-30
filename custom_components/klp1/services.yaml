@@ -1,0 +1,35 @@
+create_task:
+  fields:
+    title:
+      required: true
+      example: Plier le linge
+      selector:
+        text:
+    start:
+      required: true
+      example: "2027-01-06 12:00:00"
+      selector:
+        datetime:
+    duration:
+      default: 15
+      selector:
+        number:
+          min: 5
+          max: 1440
+          step: 5
+          mode: box
+          unit_of_measurement: min
+    busy_calendars:
+      selector:
+        entity:
+          multiple: true
+          filter:
+            domain: calendar
+    priority:
+      selector:
+        select:
+          options: [Haute, Normale, Basse]
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: klp1
