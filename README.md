@@ -74,7 +74,7 @@ La carte est chargée par l’intégration, sans ressource à déclarer. Dans un
 - **Liste** : tâches groupées en En retard, Aujourd’hui, À venir et Sans échéance, avec l’heure du créneau si elle est définie.
 - **Tableau** : une colonne par statut. Sur une carte étroite, les colonnes défilent horizontalement.
 
-Les boutons de l’en-tête changent de vue. La case termine ou rouvre une tâche, et un clic sur son titre ouvre la modification. Une tâche dont un critère d’acceptation reste à valider ne peut pas être terminée depuis la carte.
+Les boutons de l’en-tête changent de vue. La case termine ou rouvre une tâche, et un clic sur son titre ouvre la modification. Dans cette fenêtre, **Voir dans KLP1** ouvre la fiche complète de la tâche dans un nouvel onglet. Une tâche dont un critère d’acceptation reste à valider ne peut pas être terminée depuis la carte.
 
 Le statut se change en faisant glisser une tâche d’une colonne à l’autre, à la souris ou après un appui long sur un écran tactile, ou dans la fenêtre de modification. Cette fonction demande une version de KLP1 qui accepte le statut depuis Home Assistant. Sinon, la carte la masque.
 

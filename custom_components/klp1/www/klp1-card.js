@@ -142,6 +142,8 @@ select option { background: var(--card-background-color); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 24px 20px; }
 .text-button, .filled-button { min-height: 40px; padding: 0 16px; border-radius: var(--ha-border-radius-pill, 9999px); font-weight: var(--ha-font-weight-medium, 500); }
 .text-button { color: var(--primary-color); }
+#open-task { display: inline-flex; align-items: center; gap: 6px; margin-inline: -16px auto; text-decoration: none; --mdc-icon-size: 18px; }
+@media (max-width: 479px) { #open-task { flex-basis: 100%; } }
 .filled-button { background: var(--primary-color); color: var(--text-primary-color, #fff); }
 .filled-button:focus-visible { outline-offset: 2px; }
 </style>
@@ -170,6 +172,7 @@ select option { background: var(--card-background-color); }
     <p id="dialog-error" role="alert" hidden></p>
   </form>
   <div class="dialog-actions">
+    <a class="text-button" id="open-task" target="_blank" rel="noopener noreferrer" hidden>Voir dans KLP1<ha-icon icon="mdi:open-in-new"></ha-icon></a>
     <button class="text-button" id="task-action" type="button" hidden></button>
     <button class="filled-button" type="submit" form="task-form">Enregistrer</button>
   </div>
@@ -338,6 +341,7 @@ class Klp1Card extends HTMLElement {
   #today;
   #canWrite = false;
   #canMove = false;
+  #url = '';
   #dragged = null;
   #notice = 'Chargement…';
   #failed = false;
@@ -470,6 +474,7 @@ class Klp1Card extends HTMLElement {
       this.#canWrite = active.can_write;
       // Absent des versions de KLP1 qui n’acceptent pas le statut.
       this.#canMove = active.can_write && Boolean(active.can_set_status);
+      this.#url = active.url;
       this.#notice = '';
       this.#failed = false;
       if (!this.#canWrite && this.#dialog.open) this.#dialog.close();
@@ -672,6 +677,10 @@ class Klp1Card extends HTMLElement {
     this.#get('dialog-title').textContent = task ? 'Modifier la tâche' : 'Nouvelle tâche';
     this.#get('task-action').hidden = !task;
     this.#get('task-action').textContent = task?.status === DONE ? 'Rouvrir' : 'Terminer';
+    const link = this.#get('open-task');
+    link.hidden = !task || !this.#url;
+    if (link.hidden) link.removeAttribute('href');
+    else link.href = this.#url + '/?tache=' + encodeURIComponent(task.id);
     const criteria = this.#get('criteria');
     criteria.replaceChildren();
     criteria.hidden = !task?.criteria?.length;

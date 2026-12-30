@@ -48,7 +48,7 @@ async def list_tasks(hass, connection, msg):
     except ApiError as error:
         connection.send_error(msg["id"], ERROR_CODES.get(error.status, "unavailable"), str(error))
         return
-    connection.send_result(msg["id"], {**data, "can_write": connection.user.is_admin})
+    connection.send_result(msg["id"], {**data, "can_write": connection.user.is_admin, "url": coordinator.client.origin})
 
 
 @websocket_api.websocket_command({

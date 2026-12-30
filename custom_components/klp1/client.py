@@ -27,7 +27,8 @@ class Klp1Client:
 
     def __init__(self, session, origin: str, token: str):
         self._session = session
-        self._base = normalise_origin(origin) + "/api/v1/home-assistant"
+        self.origin = normalise_origin(origin)
+        self._base = self.origin + "/api/v1/home-assistant"
         self._headers = {"Authorization": f"Bearer {token}"}
 
     async def _request(self, method, path, *, params=None, payload=None, key=None):
