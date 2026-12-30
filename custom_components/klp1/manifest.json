@@ -1,7 +1,7 @@
 {
   "domain": "klp1",
   "name": "KLP1",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "documentation": "https://github.com/gogui63/klp1-hacs#readme",
   "issue_tracker": "https://github.com/gogui63/klp1-hacs/issues",
   "codeowners": [

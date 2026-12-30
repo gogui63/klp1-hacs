@@ -35,7 +35,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 [hidden] { display: none !important; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .card { background: var(--ha-card-background, var(--card)); overflow: hidden; }
-.card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px 14px; }
+/* ha-card met les éléments .card-header en 24 px : rétablir la taille de la carte. */
+.card-header { font-size: 14px; line-height: 1.45; letter-spacing: normal; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px 14px; }
 .heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .heading-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--selected); color: var(--accent); flex-shrink: 0; }
 .card-header h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.025em; font-weight: 650; }
