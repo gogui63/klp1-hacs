@@ -50,7 +50,7 @@ type: custom:klp1-card
 entity: calendar.echeances_klp1
 ```
 
-Dans **À faire**, les tâches sont rangées par échéance. Un administrateur Home Assistant peut cliquer sur **Ajouter**, modifier un titre, une priorité ou une date, cocher une tâche pour la terminer et la rouvrir depuis **Terminées**. Les autres utilisateurs autorisés à lire l’entité calendrier voient les tâches en lecture seule. La carte affiche les critères d’acceptation. Valide les critères ouverts dans KLP1 avant de terminer la tâche.
+Dans **À faire**, les tâches sont rangées par échéance. Si une tâche a un créneau, son heure s’affiche à côté du jour. Un administrateur Home Assistant peut cliquer sur **Ajouter**, modifier un titre, une priorité ou une date, cocher une tâche pour la terminer et la rouvrir depuis **Terminées**. Les autres utilisateurs autorisés à lire l’entité calendrier voient les tâches en lecture seule. La carte affiche les critères d’acceptation. Valide les critères ouverts dans KLP1 avant de terminer la tâche.
 
 ![Fenêtre de modification de la carte sur mobile en thème sombre, avec la date, la priorité et les critères d’acceptation](https://raw.githubusercontent.com/gogui63/klp1-hacs/main/docs/images/edition-mobile.png)
 

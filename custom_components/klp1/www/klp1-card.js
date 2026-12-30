@@ -132,6 +132,14 @@ button:disabled { opacity: .65; cursor: default; }
 const command = 'klp1/';
 const dateLabel = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+// Jour civil et heure du créneau dans le fuseau de Home Assistant.
+function slot(value, timeZone) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date(value)).map(part => [part.type, part.value]));
+  return { day: parts.year + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute };
+}
+
 function make(tag, className = '', text = '') {
   const node = document.createElement(tag);
   node.className = className;
@@ -241,7 +249,8 @@ class Klp1Card extends HTMLElement {
     for (const button of this.shadowRoot.querySelectorAll('[data-view]')) {
       button.setAttribute('aria-pressed', String(button.dataset.view === this.#view));
     }
-    const items = [...this.#tasks].sort((a, b) => (a.due || '').localeCompare(b.due || '') || a.title.localeCompare(b.title, 'fr'));
+    const items = [...this.#tasks].sort((a, b) => (a.due || '').localeCompare(b.due || '')
+      || (a.plannedStart || '').localeCompare(b.plannedStart || '') || a.title.localeCompare(b.title, 'fr'));
     const sections = this.#view === 'done' ? [['Terminées', items]] : [
       ['En retard', items.filter(task => task.due && task.due < this.#today), 'overdue'],
       ['Aujourd’hui', items.filter(task => task.due === this.#today)],
@@ -275,10 +284,11 @@ class Klp1Card extends HTMLElement {
     title.append(make('strong', '', task.title));
     if (this.#canWrite) title.addEventListener('click', () => this.edit(task));
     const meta = make('span', 'meta');
-    if (task.due) {
-      const label = task.due === this.#today ? 'Aujourd’hui' : dateLabel.format(new Date(task.due + 'T00:00:00Z'));
-      meta.append(make('span', '', label));
-    }
+    const dayLabel = day => day === this.#today ? 'Aujourd’hui' : dateLabel.format(new Date(day + 'T00:00:00Z'));
+    const planned = task.plannedStart ? slot(task.plannedStart, this.#hass.config?.time_zone) : null;
+    const sameDay = planned?.day === task.due;
+    if (task.due) meta.append(make('span', '', dayLabel(task.due) + (sameDay ? ' · ' + planned.time : '')));
+    if (planned && !sameDay) meta.append(make('span', '', 'Prévu : ' + dayLabel(planned.day) + ' · ' + planned.time));
     if (task.domain) meta.append(make('span', '', task.domain));
     if (task.priority === 'Haute') meta.append(make('span', 'priority', 'Haute'));
     if (meta.childElementCount) title.append(meta);
