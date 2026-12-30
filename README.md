@@ -98,7 +98,7 @@ Toutes les options sont disponibles dans l’éditeur visuel.
 
 ### Exemples
 
-Tableau sur toute la largeur d’une section :
+Tableau sur toute la largeur d’une section. Pour l’élargir, augmenter le nombre de colonnes de la vue et la largeur de la section. La liste garde la largeur d’une colonne, centrée :
 
 ```yaml
 type: custom:klp1-card

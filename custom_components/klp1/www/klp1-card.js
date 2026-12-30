@@ -65,6 +65,8 @@ button:disabled { opacity: .5; cursor: default; }
 [hidden] { display: none !important; }
 
 ha-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+/* Dans une section large, la liste garde la largeur d’une colonne et le tableau prend toute la place. */
+ha-card[data-view="list"] { width: 100%; max-width: var(--ha-view-sections-column-max-width, 500px); margin-inline: auto; }
 header { display: flex; align-items: center; gap: 10px; padding: 10px; }
 .badge { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: var(--klp1-color); background: color-mix(in srgb, var(--klp1-color) 20%, transparent); --mdc-icon-size: 24px; }
 .heading { flex: 1; min-width: 0; }
@@ -390,6 +392,8 @@ class Klp1Card extends HTMLElement {
     for (const button of this.#get('switch').children) {
       button.setAttribute('aria-pressed', String(button.dataset.view === this.#view));
     }
+
+    this.shadowRoot.querySelector('ha-card').dataset.view = this.#view;
 
     const content = this.#get('content');
     const focused = content.contains(this.shadowRoot.activeElement) && this.shadowRoot.activeElement.dataset.key;
