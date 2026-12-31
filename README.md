@@ -139,7 +139,9 @@ Pour les utiliser, créer une automatisation, ouvrir **⋮ → Modifier en YAML*
 
 ### `klp1.create_task`
 
-Crée une tâche sur le premier créneau libre à partir de l’heure souhaitée, par pas de 15 minutes et dans la même journée. Si la journée est complète, l’heure souhaitée est conservée. L’échéance est fixée au même jour.
+Crée une tâche sur le premier créneau libre à partir de l’heure souhaitée, par pas de 15 minutes et dans la même journée. L’échéance est fixée au même jour.
+
+Si aucun créneau n’est libre jusqu’à minuit, `when_full` décide de la suite et une note dans la tâche l’explique. Il faut une version de KLP1 qui accepte cette note : mettre à jour le serveur avant l’intégration, sinon la création échoue les jours complets.
 
 | Paramètre | Requis | Défaut | Description |
 | --- | --- | --- | --- |
@@ -148,6 +150,7 @@ Crée une tâche sur le premier créneau libre à partir de l’heure souhaitée
 | `duration` | Non | `15` | Durée en minutes, de 5 à 1440 |
 | `priority` | Non | | `Haute`, `Normale` ou `Basse` |
 | `busy_calendars` | Non | | Agendas dont les rendez-vous sont évités, sauf ceux d’une journée ou plus |
+| `when_full` | Non | `keep_time` | Journée complète : `keep_time` garde l’heure souhaitée, `due_only` met l’échéance seule, sans créneau |
 | `config_entry_id` | Non | | Compte KLP1, si plusieurs sont configurés |
 
 ```yaml
@@ -158,7 +161,10 @@ data:
   duration: 15
   busy_calendars:
     - calendar.maison
+  when_full: due_only
 ```
+
+La réponse contient `id`, `title`, `start` (`null` sans créneau), `moved` si l’heure a été décalée et `full` si la journée est complète.
 
 ## Dépannage
 

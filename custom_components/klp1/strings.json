@@ -43,6 +43,10 @@
           "name": "Agendas à éviter",
           "description": "Agendas dont les rendez-vous horaires décalent la tâche. Les événements d’une journée ou plus sont ignorés."
         },
+        "when_full": {
+          "name": "Si la journée est complète",
+          "description": "Ce que devient la tâche quand aucun créneau n’est libre jusqu’à minuit. Une note dans la tâche l’explique."
+        },
         "priority": {
           "name": "Priorité",
           "description": "Priorité de la tâche."
@@ -51,6 +55,14 @@
           "name": "Compte KLP1",
           "description": "Nécessaire seulement si plusieurs comptes sont connectés."
         }
+      }
+    }
+  },
+  "selector": {
+    "when_full": {
+      "options": {
+        "keep_time": "Garder l’heure souhaitée",
+        "due_only": "Échéance seule, sans créneau"
       }
     }
   }

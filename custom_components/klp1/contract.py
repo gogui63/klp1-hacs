@@ -74,11 +74,11 @@ def busy_periods(events, tasks):
 
 
 def first_free_slot(start, duration, busy):
-    """Return the first free quarter-hour step of the day, or start when the day is full."""
+    """Return the first free quarter-hour step of the day, or None when the day is full."""
     slot = start
     midnight = datetime.combine(start.date() + FULL_DAY, time.min, tzinfo=start.tzinfo)
     while slot + duration <= midnight:
         if all(slot + duration <= begin or end <= slot for begin, end in busy):
             return slot
         slot += SLOT_STEP
-    return start
+    return None

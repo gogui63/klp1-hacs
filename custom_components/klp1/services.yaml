@@ -25,6 +25,12 @@ create_task:
           multiple: true
           filter:
             domain: calendar
+    when_full:
+      default: keep_time
+      selector:
+        select:
+          options: [keep_time, due_only]
+          translation_key: when_full
     priority:
       selector:
         select:

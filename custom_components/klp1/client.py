@@ -81,6 +81,8 @@ class Klp1Client:
         """Forward a checked dashboard operation."""
         fields = {name: values[name] for name in ("title", "priority", "due", "plannedStart", "duration") if name in values}
         if action == "create":
+            if "notes" in values:
+                fields["notes"] = values["notes"]
             return await self._request("POST", "/tasks", payload=fields, key=values["key"])
         path = "/tasks/" + quote(values["task_id"], safe="")
         if action == "update":

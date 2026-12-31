@@ -43,6 +43,10 @@
           "name": "Calendars to avoid",
           "description": "Calendars whose timed events move the task. Events of a day or longer are ignored."
         },
+        "when_full": {
+          "name": "If the day is full",
+          "description": "What becomes of the task when no slot is free until midnight. A note in the task explains it."
+        },
         "priority": {
           "name": "Priority",
           "description": "Task priority."
@@ -51,6 +55,14 @@
           "name": "KLP1 account",
           "description": "Only needed when several accounts are connected."
         }
+      }
+    }
+  },
+  "selector": {
+    "when_full": {
+      "options": {
+        "keep_time": "Keep the preferred start",
+        "due_only": "Due date only, no slot"
       }
     }
   }
