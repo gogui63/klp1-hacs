@@ -1,5 +1,6 @@
 """Refresh the current and upcoming deadlines."""
 
+from asyncio import Lock
 from datetime import date, timedelta
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -23,6 +24,7 @@ class DeadlineCoordinator(DataUpdateCoordinator):
             config_entry=entry, update_interval=timedelta(minutes=1), always_update=False,
         )
         self.client = client
+        self.create_task_lock = Lock()
 
     async def _async_update_data(self):
         today = dt_util.now().date()

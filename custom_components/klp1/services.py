@@ -65,14 +65,15 @@ async def create_task(call):
     start = dt_util.as_local(call.data["start"])
     duration = call.data["duration"]
     try:
-        events = await calendar_events(hass, call.data["busy_calendars"], start, call.context)
-        tasks = (await coordinator.client.tasks())["items"]
-        slot = first_free_slot(start, timedelta(minutes=duration), busy_periods(events, tasks))
-        values = {"title": call.data["title"], "due": slot.date().isoformat(),
-                  "plannedStart": slot.isoformat(), "duration": duration, "key": str(uuid4())}
-        if "priority" in call.data:
-            values["priority"] = call.data["priority"]
-        task = await coordinator.client.mutate("create", values)
+        async with coordinator.create_task_lock:
+            events = await calendar_events(hass, call.data["busy_calendars"], start, call.context)
+            tasks = (await coordinator.client.tasks())["items"]
+            slot = first_free_slot(start, timedelta(minutes=duration), busy_periods(events, tasks))
+            values = {"title": call.data["title"], "due": slot.date().isoformat(),
+                      "plannedStart": slot.isoformat(), "duration": duration, "key": str(uuid4())}
+            if "priority" in call.data:
+                values["priority"] = call.data["priority"]
+            task = await coordinator.client.mutate("create", values)
     except ApiError as error:
         raise HomeAssistantError(str(error)) from error
     await coordinator.async_request_refresh()
